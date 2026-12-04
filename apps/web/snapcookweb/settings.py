@@ -83,6 +83,7 @@ Two invariants worth stating here, because settings is where people look
 from __future__ import annotations
 
 import os
+import tomllib
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -437,6 +438,9 @@ USE_TZ = True
 # ---------------------------------------------------------------- build info
 
 GIT_COMMIT = os.environ.get("GIT_COMMIT", "unknown")
+# The release, as the footer shows it: the version CI tags the image with.
+with open(BASE_DIR / "pyproject.toml", "rb") as _pyproject:
+    SNAPCOOK_VERSION = tomllib.load(_pyproject)["project"]["version"]
 
 LOGGING = {
     "version": 1,
