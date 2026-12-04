@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Who sees the photos, and the queries every page asks of them.
 
-The photos are the family's own -- their kitchen, their table, now and then
-their faces -- so only those who **may cook** see them, while the recipes
-themselves are open to everyone. The views that serve them are not listed in
-``accounts.middleware``, which keeps them to cooks; the pages that show photos
-among other things (a recipe, the home page) ask ``shown_to`` first.
+A recipe's log is who cooked it, when, and how it came out: the person, the
+day and the picture. Everyone **signed in** adds to it and sees it, cook or
+not (decided 2026-12-04), while the recipes themselves are open to everyone.
+The photos show a family's kitchen and table, so nobody signed out sees them:
+the views that serve them are member views in ``accounts.middleware``, and the
+pages that show photos among other things (a recipe, Home) ask ``shown_to``.
 
 Every photo query starts from ``visible_photos``, which starts from
 ``catalog.access.visible_recipes``: a photo is seen only with its recipe, so a
@@ -24,8 +25,8 @@ from social.models import Photo
 
 
 def shown_to(access: Access) -> bool:
-    """Whether this person sees the family's photos at all."""
-    return access.cook
+    """Whether this person sees the photos, and may add some: anyone signed in."""
+    return access.member
 
 
 def visible_photos(user: object) -> QuerySet[Photo]:

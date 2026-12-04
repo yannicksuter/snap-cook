@@ -20,20 +20,48 @@ chart's look and behaviour (_chart_assets.html, shared with the print page).
       {% translate "Recipes" %}
     </a>
     <div class="flex items-center">
-      {% if access.cook %}
+      {% if keeps_log %}
         {% comment %}
-          Cooked it? A photo of the dish goes into the recipe's log. The phone
-          offers its camera or its photos; choosing one sends it at once.
+          Cooked it? A photo of the dish goes into the recipe's log, with the
+          day and who added it. Choosing a photo sends it at once.
+
+          On a computer, Photo opens the file picker. On a phone or a tablet --
+          a finger, not a mouse: `pointer: coarse` -- it opens a sheet with the
+          camera first (`capture`), for the dish on the table, and the photos
+          already taken second. Each way has its own file input, all three in
+          one form; the empty ones send nothing.
         {% endcomment %}
-        <form method="post" action="{% url 'social:add' recipe.slug %}" enctype="multipart/form-data" data-photo-form>
+        <form method="post" action="{% url 'social:add' recipe.slug %}" enctype="multipart/form-data" class="flex items-center">
           {% csrf_token %}
           <input type="hidden" name="today">
-          <label class="inline-flex items-center gap-2 h-11 px-3 rounded-full text-[17px] font-bold text-ink-2 cursor-pointer hover:bg-surface hover:text-ink focus-within:outline focus-within:outline-4 focus-within:outline-herb-tint">
+          <label class="inline-flex [@media(pointer:coarse)]:hidden items-center gap-2 h-11 px-3 rounded-full text-[17px] font-bold text-ink-2 cursor-pointer hover:bg-surface hover:text-ink focus-within:outline focus-within:outline-4 focus-within:outline-herb-tint">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2.5L9 4h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
             {% translate "Photo" %}
             <input type="file" name="photos" accept="image/*" multiple data-photo-input class="sr-only"
                    aria-label="{% translate 'Add a photo of the dish you cooked' %}">
           </label>
+          <button type="button" data-photo-sheet aria-haspopup="dialog"
+                  class="hidden [@media(pointer:coarse)]:inline-flex items-center gap-2 h-11 px-3 rounded-full text-[17px] font-bold text-ink-2 hover:bg-surface hover:text-ink">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2.5L9 4h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+            {% translate "Photo" %}
+          </button>
+          <dialog id="photo-sheet" aria-labelledby="photo-sheet-title"
+                  class="m-0 inset-x-0 top-auto bottom-0 w-full max-w-none p-0 border-0 bg-transparent text-ink backdrop:bg-ink/40">
+            <div class="mx-auto max-w-[32rem] rounded-t-3xl bg-paper px-5 pt-6 pb-5">
+              <h2 id="photo-sheet-title" class="text-[22px] font-extrabold tracking-tight">{% translate "Add a photo" %}</h2>
+              <label class="mt-4 flex items-center gap-4 min-h-[68px] px-5 rounded-2xl bg-herb text-white text-[19px] font-extrabold cursor-pointer hover:bg-herb-dark has-[:focus-visible]:outline has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-herb-tint">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-none"><path d="M3 8a2 2 0 0 1 2-2h2.5L9 4h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+                {% translate "Take a photo" %}
+                <input type="file" name="photos" accept="image/*" capture="environment" data-photo-input class="sr-only">
+              </label>
+              <label class="mt-2.5 flex items-center gap-4 min-h-[68px] px-5 rounded-2xl bg-herb-tint text-herb-dark text-[19px] font-bold cursor-pointer hover:bg-[#D5E6D9] has-[:focus-visible]:outline has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-herb">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-none"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>
+                {% translate "Choose from your photos" %}
+                <input type="file" name="photos" accept="image/*" multiple data-photo-input class="sr-only">
+              </label>
+              <button type="button" data-photo-sheet-close class="mt-2.5 w-full h-14 rounded-2xl text-[18px] font-bold text-ink-2 hover:bg-surface">{% translate "Cancel" %}</button>
+            </div>
+          </dialog>
           <noscript><button type="submit" class="h-11 px-3 rounded-full bg-herb-tint text-herb-dark text-[16px] font-bold">{% translate "Add" %}</button></noscript>
         </form>
       {% endif %}
@@ -46,7 +74,7 @@ chart's look and behaviour (_chart_assets.html, shared with the print page).
     </div>
   </div>
 
-  {% if access.cook %}
+  {% if keeps_log %}
     <div id="photo-sending" hidden>
       <div class="fixed inset-x-0 bottom-6 z-40 px-5 flex justify-center pointer-events-none print:hidden">
         <p role="status" class="inline-flex items-center gap-3 rounded-full bg-ink text-white pl-4 pr-5 py-3 text-[17px] font-bold shadow-lg">
@@ -60,12 +88,19 @@ chart's look and behaviour (_chart_assets.html, shared with the print page).
       // the day it is filed under when the photo itself does not say.
       (() => {
         const sending = document.getElementById("photo-sending");
+        const sheet = document.getElementById("photo-sheet");
+        // On a phone, Photo opens the sheet; a tap above it or Cancel closes it.
+        document.addEventListener("click", (event) => {
+          if (event.target.closest("[data-photo-sheet]")) sheet.showModal();
+          else if (event.target === sheet || event.target.closest("[data-photo-sheet-close]")) sheet.close();
+        });
         document.addEventListener("change", (event) => {
           const input = event.target.closest("[data-photo-input]");
           if (!input || !input.files.length) return;
           const now = new Date();
           const two = (n) => String(n).padStart(2, "0");
           input.form.elements.today.value = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+          sheet.close();
           sending.hidden = false;
           input.form.requestSubmit();
         });

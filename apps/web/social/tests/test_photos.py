@@ -164,25 +164,44 @@ def test_the_gallery_has_every_photo_by_month(client, added, lasagne) -> None:
     assert f'href="/r/{lasagne.slug}/"' in page, "the viewer leads to the recipe"
 
 
-def test_the_photos_are_not_for_strangers(client, added, lasagne, django_user_model) -> None:
+def test_nothing_of_the_log_shows_to_anyone_signed_out(client, added, lasagne) -> None:
     client.logout()
     page = client.get(f"/r/{lasagne.slug}/").content.decode()
     assert "From our kitchen" not in page and "/photos/" not in page
     assert "From our kitchen" not in client.get("/").content.decode()
     for url in (f"/photos/{added.pk}.jpg", f"/photos/{added.pk}/small.jpg", "/photos/"):
         assert client.get(url)["Location"].startswith("/accounts/login/")
+    response = client.post(f"/r/{lasagne.slug}/photos/", {"photos": _upload()})
+    assert response["Location"].startswith("/accounts/login/")
+    assert Photo.objects.count() == 1
 
-    # Signed in, but not (yet) let in to cook by an admin: still a stranger here.
-    member = verified(
-        django_user_model.objects.create_user(username="u_guest", email="guest@example.com"),
+
+def test_anyone_signed_in_keeps_the_log(client, added, lasagne, django_user_model) -> None:
+    """Not only the owner, not only cooks: who cooked it, when, and the picture."""
+    guest = verified(
+        django_user_model.objects.create_user(username="u_guest", email="anna.gast@example.com"),
         cook=False,
     )
-    client.force_login(member)
+    client.force_login(guest)
     page = client.get(f"/r/{lasagne.slug}/").content.decode()
-    assert "From our kitchen" not in page and "/photos/" not in page
-    assert client.get(f"/photos/{added.pk}.jpg").status_code == 403
-    assert client.post(f"/r/{lasagne.slug}/photos/", {"photos": _upload()}).status_code == 403
-    assert Photo.objects.count() == 1
+    assert f'action="/r/{lasagne.slug}/photos/"' in page
+    assert "/edit/" not in page, "adding a photo is not changing the recipe"
+    assert client.get(f"/photos/{added.pk}.jpg").status_code == 200
+
+    client.post(f"/r/{lasagne.slug}/photos/", {"photos": _upload(taken="2026:12:01 19:00:00")})
+    newest = Photo.objects.first()
+    assert (newest.author, newest.cooked_on) == (guest, date(2026, 12, 1))
+    page = client.get(f"/r/{lasagne.slug}/").content.decode()
+    assert '1 Dec · <span class="font-bold text-ink-2">AG</span>' in page
+    assert '28 Nov · <span class="font-bold text-ink-2">NO</span>' in page
+
+
+def test_a_phone_is_offered_the_camera_first(client, cook, lasagne) -> None:
+    client.force_login(cook)
+    page = client.get(f"/r/{lasagne.slug}/").content.decode()
+    assert 'accept="image/*" capture="environment"' in page, "the camera, in the phone's sheet"
+    assert "data-photo-sheet" in page and 'id="photo-sheet"' in page
+    assert page.count('name="photos"') == 3, "computer, camera, photos taken before"
 
 
 def test_only_who_added_a_photo_deletes_it(client, added, lasagne, dirs, django_user_model):

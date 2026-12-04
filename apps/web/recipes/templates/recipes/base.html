@@ -76,10 +76,10 @@ docs/architecture/units-and-i18n.md.
   <footer class="border-t border-line print:hidden">
     <div class="max-w-[var(--page)] mx-auto px-5 py-4 text-[15px] text-ink-3">
       {% comment %}
-        The build commit, so "which version am I looking at?" is answerable
-        from the browser. Matches what /up reports.
+        The release and the build commit, so "which version am I looking at?"
+        is answerable from the browser. The commit matches what /up reports.
       {% endcomment %}
-      snap-cook ·
+      snap-cook v{{ deployed_version }} ·
       {% if deployed_commit_url %}
         <a href="{{ deployed_commit_url }}" class="font-mono underline hover:text-ink">{{ deployed_commit_short }}</a>
       {% else %}

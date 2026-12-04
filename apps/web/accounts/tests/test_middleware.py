@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Who may open what: anyone reads, members keep settings, cooks change, admins admin.
+"""Who may open what: anyone reads, members keep settings and photos, cooks change, admins admin.
 
 The exempt prefixes and the public views are security-relevant: everything on
 those lists is open to the internet. Changes to them should be deliberate, so
@@ -22,7 +22,16 @@ def test_the_open_lists_are_exactly_these() -> None:
     """A tripwire, not a tautology: adding to these publishes a page."""
     assert AccessMiddleware.EXEMPT_PREFIXES == ("/accounts/", "/api/", "/ops/api/", "/static/")
     assert PUBLIC_VIEWS == {"recipes:index", "recipes:detail", "recipes:chart", "up"}
-    assert MEMBER_VIEWS == {"accounts:settings"}
+    # Anyone signed in keeps a recipe's photo log (decided 2026-12-04): add,
+    # see, delete their own. Nothing signed out, nothing that costs credit.
+    assert MEMBER_VIEWS == {
+        "accounts:settings",
+        "social:add",
+        "social:gallery",
+        "social:photo",
+        "social:small",
+        "social:delete",
+    }
 
 
 def test_the_listed_views_exist() -> None:

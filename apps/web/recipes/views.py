@@ -125,7 +125,8 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
         )
         if request.access.cook
         else None,
-        # The recipe's log: photos of it as it came out (social), for the family.
+        # The recipe's log: photos of it as it came out (social), for anyone signed in.
+        "keeps_log": shown_to(request.access),
         "photos": list(
             visible_photos(request.user)
             .filter(recipe_id=catalog_recipe.recipe_id)

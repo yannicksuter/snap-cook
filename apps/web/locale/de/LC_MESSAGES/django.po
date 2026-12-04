@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: snap-cook\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 19:36+0000\n"
+"POT-Creation-Date: 2026-12-04 21:41+0000\n"
 "PO-Revision-Date: 2026-11-16 21:30+0100\n"
 "Last-Translator: snap-cook\n"
 "Language-Team: German\n"
@@ -407,7 +407,7 @@ msgstr "Eine kopierte Webseite oder PDF-Seite einfügen"
 msgid "Or drop a PDF or a photo onto this page"
 msgstr "Oder ein PDF oder Foto auf diese Seite ziehen"
 
-#: imports/templates/imports/add.html
+#: imports/templates/imports/add.html recipes/templates/recipes/detail.html
 msgid "Take a photo"
 msgstr "Foto aufnehmen"
 
@@ -740,6 +740,18 @@ msgid "Add a photo of the dish you cooked"
 msgstr "Ein Foto des Gerichts hinzufügen, das du gekocht hast"
 
 #: recipes/templates/recipes/detail.html
+msgid "Add a photo"
+msgstr "Foto hinzufügen"
+
+#: recipes/templates/recipes/detail.html
+msgid "Choose from your photos"
+msgstr "Aus deinen Fotos wählen"
+
+#: recipes/templates/recipes/detail.html
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: recipes/templates/recipes/detail.html
 msgid "Add"
 msgstr "Hinzufügen"
 
@@ -960,7 +972,8 @@ msgstr "Wähle ein Foto aus."
 
 #: social/views.py
 msgid "That is not a photo snap-cook can read. Use a JPEG, PNG or WebP."
-msgstr "Das ist kein Foto, das snap-cook lesen kann. Nimm ein JPEG, PNG oder WebP."
+msgstr ""
+"Das ist kein Foto, das snap-cook lesen kann. Nimm ein JPEG, PNG oder WebP."
 
 #: social/views.py
 msgid "That photo is too large."
