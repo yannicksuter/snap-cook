@@ -24,6 +24,8 @@ dependencies = [
     "whitenoise>=6.7",
     "python-dotenv>=1.0",
     "anthropic>=2.12.0",
+    # Photos of cooked dishes: turned upright, made smaller, location removed.
+    "pillow>=11.0",
 ]
 
 [project.optional-dependencies]

@@ -1,0 +1,60 @@
+{% extends "recipes/base.html" %}
+{% comment %}
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+Every photo of every dish, newest first, a block for each month, like a phone's
+own photos. A tap opens one full screen, with its recipe under it.
+{% endcomment %}
+{% load i18n %}
+
+{% block title %}{% translate "From our kitchen" %} · snap-cook{% endblock %}
+{% block page_width %}72rem{% endblock %}
+
+{% block content %}
+  <div class="px-3 pt-3">
+    <a href="{% url 'recipes:index' %}" class="inline-flex items-center gap-1 h-11 pl-1 pr-3 rounded-full text-[17px] font-bold text-ink-2 hover:bg-surface hover:text-ink">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      {% translate "Recipes" %}
+    </a>
+  </div>
+
+  <div class="px-5 pb-10">
+    <div class="pt-2 flex items-baseline justify-between gap-3">
+      <h1 class="text-[30px] leading-[1.15] font-extrabold tracking-tight">{% translate "From our kitchen" %}</h1>
+      {% if photos %}
+        <span class="text-[16px] text-ink-3">{% blocktranslate trimmed count counter=photos|length %}
+          {{ counter }} photo
+        {% plural %}
+          {{ counter }} photos
+        {% endblocktranslate %}</span>
+      {% endif %}
+    </div>
+
+    {% if photos %}
+      {% regroup photos by month as months %}
+      {% for month in months %}
+        <section aria-labelledby="month-{{ forloop.counter }}">
+          <h2 id="month-{{ forloop.counter }}" class="pt-7 text-[18px] font-extrabold text-herb-dark">{{ month.grouper|date:"F Y" }}</h2>
+          <ul class="mt-2.5 grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-1.5">
+            {% for photo in month.list %}
+              <li>
+                <a href="{% url 'social:photo' photo.pk %}" data-viewer="photos-all" data-index="{{ photo.index }}" class="group block rounded-xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-herb-tint">
+                  <img src="{% url 'social:small' photo.pk %}" alt="{{ photo.recipe.title }}" loading="lazy" decoding="async"
+                       class="w-full aspect-square rounded-xl object-cover bg-surface group-hover:brightness-95">
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+      {% include "social/_viewer.html" with viewer="photos-all" %}
+    {% else %}
+      <div class="mt-6 rounded-2xl border-2 border-dashed border-line-strong px-6 py-12 text-center">
+        <p class="text-[20px] font-bold">{% translate "No photos yet." %}</p>
+        <p class="mt-2 text-[17px] text-ink-2">{% translate "Cooked something? Open its recipe and tap Photo at the top." %}</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block extra_body %}{% include "social/_viewer_script.html" %}{% endblock %}

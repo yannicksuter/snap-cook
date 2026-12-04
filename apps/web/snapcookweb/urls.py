@@ -37,6 +37,7 @@ urlpatterns = [
     path("settings/", include("accounts.urls")),
     path("", include("imports.urls")),
     path("", include("translations.urls")),
+    path("", include("social.urls")),
     path("", include("recipes.urls")),
 ]
 

@@ -19,6 +19,17 @@ change** and says so explicitly here.
 
 ## [Unreleased]
 
+### Added
+
+- Photos of dishes as they came out: a recipe's log. **Photo**, at the top of a
+  recipe, adds one from the phone's camera or its photos; it is filed under the
+  day it was taken. A recipe shows its photos under its header, Home the newest
+  ones and each recipe's newest as its picture, and **All photos** every one,
+  by month. A tap shows a photo full screen; whoever added it can delete it.
+  Only those who may cook see them: they are the family's own.
+- Photos are kept in `/data/gallery`, a folder per year and month, smaller and
+  without the location a phone writes into them.
+
 ## [0.9.1] - 2026-11-21
 
 ### Fixed

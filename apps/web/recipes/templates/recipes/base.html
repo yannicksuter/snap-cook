@@ -64,7 +64,7 @@ docs/architecture/units-and-i18n.md.
   {% if messages %}
     <div class="max-w-[var(--page)] w-full mx-auto px-5 pt-4" role="status">
       {% for message in messages %}
-        <p class="rounded-2xl bg-herb-tint px-4 py-3 text-[17px]">{{ message }}</p>
+        <p class="rounded-2xl {% if message.level_tag == 'error' or message.level_tag == 'warning' %}bg-ember-tint{% else %}bg-herb-tint{% endif %} px-4 py-3 text-[17px]">{{ message }}</p>
       {% endfor %}
     </div>
   {% endif %}

@@ -7,7 +7,8 @@ GETs the detail URL with new query params and swaps this whole block. Every
 control is also a plain link, so the page works without JavaScript. Nothing
 here is stored -- it is one view of one immutable recipe.
 
-Laid out as a cook reads it: what it is and how long it takes; what you need,
+Laid out as a cook reads it: what it is and how long it takes; for the family,
+the photos of it as it came out (social/_recipe_photos.html); what you need,
 in a card you can tick off; how to make it, step by numbered step; and the
 whole recipe at a glance. On a phone that is one column; on a wide screen the
 ingredients sit beside the steps and stay in view while you scroll them.
@@ -25,6 +26,8 @@ ingredients sit beside the steps and stay in view while you scroll them.
 </header>
 
 {% include "translations/_progress.html" %}
+
+{% include "social/_recipe_photos.html" %}
 
 <div class="px-5 pt-8 lg:pt-12 lg:grid lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-12 lg:items-start">
   <div class="lg:sticky lg:top-6">

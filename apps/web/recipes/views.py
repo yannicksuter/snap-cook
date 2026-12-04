@@ -48,6 +48,7 @@ from snapcook_core.errors import CODE_NO_DENSITY, CODE_SCALING_MANUAL, CODE_UNIT
 from snapcook_core.importing import with_details
 from snapcook_core.render import RenderOptions, build_render_model, render_mermaid
 from snapcook_core.store import FilesystemStore
+from social.photos import shown_to, visible_photos, with_cover, with_recipes
 from translations.jobs import progress_for
 
 _SYSTEMS = ("metric", "us")
@@ -93,7 +94,15 @@ def index(request: HttpRequest) -> HttpResponse:
     drafts = ImportJob.objects.none()
     if request.access.cook:
         drafts = ImportJob.objects.filter(owner=request.user).exclude(status=ImportJob.Status.SAVED)
-    context = {"recipes": recipes[:50], "query": query, "drafts": drafts[:10]}
+    # For the family: the newest photos of dishes, and each recipe's newest as
+    # its picture in the list. Not while searching: then the list is the answer.
+    photos = []
+    if shown_to(request.access):
+        recipes = with_cover(recipes)
+        if not query:
+            newest = visible_photos(request.user).select_related("author__profile")[:12]
+            photos = with_recipes(newest, request.user)
+    context = {"recipes": recipes[:50], "query": query, "drafts": drafts[:10], "photos": photos}
     return render(request, "recipes/index.html", context)
 
 
@@ -116,6 +125,14 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
         )
         if request.access.cook
         else None,
+        # The recipe's log: photos of it as it came out (social), for the family.
+        "photos": list(
+            visible_photos(request.user)
+            .filter(recipe_id=catalog_recipe.recipe_id)
+            .select_related("author__profile")
+        )
+        if shown_to(request.access)
+        else [],
     }
     is_htmx = request.headers.get("HX-Request")
     template = "recipes/_render.html" if is_htmx else "recipes/detail.html"

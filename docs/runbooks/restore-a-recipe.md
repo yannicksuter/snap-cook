@@ -9,6 +9,9 @@ The original it was read from (photos, PDF, page) moves the same way, from
 `/sources/<recipe id>/` to `/sources/.trash/<recipe id>/` (or under
 `/data/sources/` without a `/sources` mount).
 
+The photos of the dish people added stay where they are, in `/data/gallery/`,
+and out of sight while the recipe is gone. They are back with it, as they were.
+
 ## Find it
 
 Each recipe in the trash has its last state in `recipe.json`, title included:
