@@ -11,8 +11,8 @@ at `/sources`.
 signing in, so you can tell which build is live.
 
 > **Back up `/data`.** It holds the recipe store, the only copy of every recipe
-> and its history, and the database with the accounts, settings, API tokens and
-> drafts. Back it up while the container is stopped, as CA Appdata Backup does,
+> and its history, the photos of cooked dishes, and the database with the
+> accounts, settings, API tokens, drafts and which photo belongs to which recipe. Back it up while the container is stopped, as CA Appdata Backup does,
 > so the database files are consistent. See
 > [restore-from-backup](runbooks/restore-from-backup.md). Back up `/sources`
 > too if you mount it: it is the only copy of each recipe's original.
@@ -87,7 +87,12 @@ http://0.0.0.0:8931` and `Q Cluster ... running.`. The container's health turns
 The folder then holds `store/` (the recipes), `postgres/` (the database),
 `secrets/` (the key people's ids are made with; never delete it), `logs/`, and,
 without a `/sources` mount, `sources/` (the originals recipes were read from,
-one folder per recipe).
+one folder per recipe). Once someone adds a photo of a dish they cooked,
+`gallery/` holds the photos, a folder per year and month, named by day and
+recipe: `gallery/2026/12/2026-12-04-rosti-3f9a1c0b.jpg`. They are stored
+smaller, at most 2048 pixels, and without the location a phone writes into
+them. The hidden `.small/` beside them holds tile-sized copies, made again when
+missing; `.trash/` holds deleted photos.
 
 To start with the six example recipes, run once in the Unraid terminal:
 

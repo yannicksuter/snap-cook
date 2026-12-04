@@ -27,6 +27,8 @@ Storage
                             Default "/data" in the container, "./data" locally.
     SNAPCOOK_SOURCES_DIR    The originals recipes were read from. Default
                             /sources when mounted, else <data>/sources.
+    (no variable)           Photos of cooked dishes: always <data>/gallery,
+                            one folder per year and month (social.gallery).
 
 Accounts
     GOOGLE_CLIENT_ID        From Google Cloud Console
@@ -208,6 +210,9 @@ SNAPCOOK_DATA_DIR = Path(os.environ.get("SNAPCOOK_DATA_DIR", BASE_DIR.parent.par
 SNAPCOOK_STORE_DIR = SNAPCOOK_DATA_DIR / "store"
 SNAPCOOK_SOURCES_DIR = _sources_dir(SNAPCOOK_DATA_DIR)
 SNAPCOOK_LOGS_DIR = SNAPCOOK_DATA_DIR / "logs"
+# Photos of dishes as they came out, the recipes' log. Not derivable from the
+# store: the rows that name them live in `social`, so back this up with the rest.
+SNAPCOOK_GALLERY_DIR = SNAPCOOK_DATA_DIR / "gallery"
 
 for _directory in (SNAPCOOK_STORE_DIR, SNAPCOOK_SOURCES_DIR, SNAPCOOK_LOGS_DIR):
     _directory.mkdir(parents=True, exist_ok=True)

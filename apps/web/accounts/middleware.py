@@ -31,7 +31,8 @@ from django.utils import translation
 
 from accounts.identity import access_for
 
-# Read-only pages anyone may open.
+# Read-only pages anyone may open. Not the photos of cooked dishes (social): they
+# are the family's own, so they stay with those who may cook, by not being here.
 PUBLIC_VIEWS = frozenset({"recipes:index", "recipes:detail", "recipes:chart", "up"})
 # Pages for any verified member, cook or not.
 MEMBER_VIEWS = frozenset({"accounts:settings"})

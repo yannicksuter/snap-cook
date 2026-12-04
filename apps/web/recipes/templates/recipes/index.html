@@ -37,6 +37,31 @@
     </section>
   {% endif %}
 
+  {% if photos %}
+    {# The newest photos of dishes as they came out; the gallery has them all. #}
+    <section class="pt-5" aria-labelledby="kitchen">
+      <div class="px-5 flex items-baseline justify-between gap-3">
+        <h2 id="kitchen" class="text-[20px] font-extrabold">{% translate "From our kitchen" %}</h2>
+        <a href="{% url 'social:gallery' %}" class="inline-flex items-center gap-0.5 text-[16px] font-bold text-herb hover:text-herb-dark">
+          {% translate "All photos" %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+      <ul class="mt-2.5 px-5 scroll-px-5 flex gap-3 overflow-x-auto snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {% for photo in photos %}
+          <li class="flex-none w-28 snap-start">
+            <a href="{% url 'social:photo' photo.pk %}" data-viewer="photos-recent" data-index="{{ forloop.counter0 }}" class="group block rounded-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-herb-tint">
+              <img src="{% url 'social:small' photo.pk %}" alt="" loading="lazy" decoding="async"
+                   class="w-28 h-28 rounded-2xl object-cover bg-surface group-hover:brightness-95">
+              <span class="mt-1.5 block text-[15px] leading-tight text-ink-2 truncate">{{ photo.recipe.title }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+      {% include "social/_viewer.html" with viewer="photos-recent" %}
+    </section>
+  {% endif %}
+
   <div class="flex items-baseline justify-between gap-3 px-5 pt-5">
     <h1 class="text-[26px] font-extrabold tracking-tight">{% translate "Recipes" %}</h1>
     <span class="text-[16px] text-ink-3">{% blocktranslate trimmed count counter=recipes|length %}
@@ -51,7 +76,11 @@
       {% for recipe in recipes %}
         <li>
           <a href="{% url 'recipes:detail' recipe.slug %}" class="h-full flex items-center gap-3.5 p-3 rounded-2xl border border-line-soft bg-white hover:border-ink-3">
-            <span aria-hidden="true" class="flex-none w-[72px] h-[72px] rounded-xl flex items-center justify-center text-[30px] font-extrabold {% cycle 'bg-ember-tint text-ember' 'bg-herb-tint text-herb' %}">{{ recipe.title|slice:":1"|upper }}</span>
+            {% if recipe.cover %}
+              <img src="{% url 'social:small' recipe.cover %}" alt="" loading="lazy" decoding="async" class="flex-none w-[72px] h-[72px] rounded-xl object-cover bg-surface">
+            {% else %}
+              <span aria-hidden="true" class="flex-none w-[72px] h-[72px] rounded-xl flex items-center justify-center text-[30px] font-extrabold {% cycle 'bg-ember-tint text-ember' 'bg-herb-tint text-herb' %}">{{ recipe.title|slice:":1"|upper }}</span>
+            {% endif %}
             <span class="min-w-0 flex flex-col gap-1">
               <span class="text-[20px] font-bold leading-tight">{{ recipe.title }}</span>
               {% if recipe.description %}
@@ -83,3 +112,5 @@
   </div>
   {% endif %}
 {% endblock %}
+
+{% block extra_body %}{% if photos %}{% include "social/_viewer_script.html" %}{% endif %}{% endblock %}

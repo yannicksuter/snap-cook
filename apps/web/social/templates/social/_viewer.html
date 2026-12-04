@@ -1,0 +1,60 @@
+{% comment %}
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+Photos full screen, one at a time: `photos` in a dialog named `viewer`. A swipe
+goes from one to the next on a phone (the row snaps), the arrows and the arrow
+keys on a computer; _viewer_script.html opens it at the photo tapped. Under
+each: the day, who added it, and, where photos of several recipes are shown
+together, the recipe. Whoever added a photo can delete it here.
+{% endcomment %}{% load i18n photo_extras %}
+<dialog id="{{ viewer }}" data-viewer-dialog aria-label="{% translate 'Photos' %}"
+        class="m-0 p-0 w-full h-full max-w-none max-h-none bg-[#151816] text-white backdrop:bg-black/80 open:flex flex-col">
+  <div class="flex-none flex items-center justify-between gap-3 pl-5 pr-2 pt-2">
+    <span data-viewer-count class="text-[16px] font-bold text-white/70 tabular-nums" aria-live="polite"></span>
+    <button type="button" data-viewer-close aria-label="{% translate 'Close' %}"
+            class="w-12 h-12 rounded-full flex items-center justify-center hover:bg-white/10">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <ul data-viewer-track class="flex-1 min-h-0 flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    {% for photo in photos %}
+      <li data-viewer-slide class="flex-none w-full h-full snap-center flex flex-col gap-3 px-3 sm:px-16 pb-5">
+        <img src="{% url 'social:photo' photo.pk %}" width="{{ photo.width }}" height="{{ photo.height }}" loading="lazy" decoding="async"
+             alt="{% if photo.recipe %}{{ photo.recipe.title }}, {% endif %}{{ photo.cooked_on|cooked_date }}"
+             class="flex-1 min-h-0 w-full object-contain">
+        <div class="flex-none flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[16px] text-white/75">
+          {% if photo.recipe %}
+            <a href="{% url 'recipes:detail' photo.recipe.slug %}" class="inline-flex items-center gap-1 h-10 font-bold text-white hover:underline">
+              {{ photo.recipe.title }}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </a>
+          {% endif %}
+          <span>{{ photo.cooked_on|cooked_date }}</span>
+          {% with initials=photo.author.profile.initials %}
+            {% if initials %}<span>{% blocktranslate trimmed %}by {{ initials }}{% endblocktranslate %}</span>{% endif %}
+          {% endwith %}
+          {% if photo.author_id == user.id or access.admin %}
+            <form method="post" action="{% url 'social:delete' photo.pk %}" data-confirm="{% translate 'Delete this photo?' %}" onsubmit="return confirm(this.dataset.confirm)">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="inline-flex items-center gap-1.5 h-10 px-3 rounded-full text-white/75 hover:bg-white/10 hover:text-white">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                {% translate "Delete" %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if photos|length > 1 %}
+    <button type="button" data-viewer-step="-1" aria-label="{% translate 'Previous photo' %}"
+            class="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 items-center justify-center hover:bg-white/20">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button type="button" data-viewer-step="1" aria-label="{% translate 'Next photo' %}"
+            class="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 items-center justify-center hover:bg-white/20">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+  {% endif %}
+</dialog>

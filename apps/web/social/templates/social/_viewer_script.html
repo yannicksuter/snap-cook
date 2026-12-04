@@ -1,0 +1,54 @@
+{% comment %}
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+Once per page that shows photos, outside anything HTMX swaps: it listens on the
+document, so viewers swapped in later work too. A tap on a photo opens its
+viewer (_viewer.html) at that photo; without this script each photo is a plain
+link to the picture.
+{% endcomment %}
+<style>html:has(dialog[data-viewer-dialog][open]) { overflow: hidden; }</style>
+<script>
+  (() => {
+    const trackOf = (dialog) => dialog.querySelector("[data-viewer-track]");
+    const count = (dialog) => {
+      const track = trackOf(dialog);
+      const total = track.children.length;
+      const at = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)) + 1;
+      dialog.querySelector("[data-viewer-count]").textContent = total > 1 ? `${at} / ${total}` : "";
+    };
+    const go = (dialog, step) => {
+      const track = trackOf(dialog);
+      track.scrollBy({ left: step * track.clientWidth, behavior: "smooth" });
+    };
+
+    document.addEventListener("click", (event) => {
+      const opener = event.target.closest("[data-viewer]");
+      if (opener) {
+        const dialog = document.getElementById(opener.dataset.viewer);
+        if (!dialog?.showModal) return;
+        event.preventDefault();
+        dialog.showModal();
+        const track = trackOf(dialog);
+        track.scrollTo({ left: Number(opener.dataset.index) * track.clientWidth, behavior: "instant" });
+        count(dialog);
+        return;
+      }
+      const dialog = event.target.closest("dialog[data-viewer-dialog]");
+      if (!dialog) return;
+      const step = event.target.closest("[data-viewer-step]");
+      if (step) go(dialog, Number(step.dataset.viewerStep));
+      // The close button, or a tap on the dark around a photo.
+      else if (event.target.closest("[data-viewer-close]") || event.target.matches("[data-viewer-slide]")) dialog.close();
+    });
+    document.addEventListener("keydown", (event) => {
+      const dialog = document.querySelector("dialog[data-viewer-dialog][open]");
+      if (!dialog) return;
+      if (event.key === "ArrowRight") go(dialog, 1);
+      if (event.key === "ArrowLeft") go(dialog, -1);
+    });
+    // Scrolling does not bubble; caught on the way down instead.
+    document.addEventListener("scroll", (event) => {
+      if (event.target.matches?.("[data-viewer-track]")) count(event.target.closest("dialog"));
+    }, true);
+  })();
+</script>

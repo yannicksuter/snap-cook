@@ -139,6 +139,8 @@ apps/web/
 ├── imports/fetch.py        # fetches only from the public internet; read before touching
 ├── imports/tasks.py        # the worker's half of an import: fetch, read, normalise
 ├── imports/sources.py      # each recipe's kept original, under SNAPCOOK_SOURCES_DIR
+├── social/photos.py        # photos of cooked dishes: cooks only; visible_photos() funnel
+├── social/gallery.py       # the photo files: upright, smaller, metadata stripped
 └── translations/tasks.py   # commits a translation in the OWNER's name; read why first
 ```
 

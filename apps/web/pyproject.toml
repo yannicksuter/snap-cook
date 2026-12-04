@@ -9,7 +9,7 @@
 
 [project]
 name = "snapcook-web"
-version = "0.9.1"
+version = "0.10.0"
 description = "snap-cook Django web application"
 requires-python = ">=3.12"
 license = "AGPL-3.0-or-later"
@@ -18,12 +18,14 @@ dependencies = [
     "django>=5.1",
     "django-ninja>=1.3",
     "django-allauth[socialaccount]>=65.22.1",
-    "psycopg[binary]>=3.2",
+    "psycopg[binary]>=3.3.9",
     "django-q2>=1.7",
     "gunicorn>=27.0.1",
     "whitenoise>=6.7",
     "python-dotenv>=1.0",
-    "anthropic>=2.9.0",
+    "anthropic>=2.12.0",
+    # Photos of cooked dishes: turned upright, made smaller, location removed.
+    "pillow>=11.0",
 ]
 
 [project.optional-dependencies]

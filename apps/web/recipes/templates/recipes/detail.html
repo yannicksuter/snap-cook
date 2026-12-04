@@ -19,13 +19,62 @@ chart's look and behaviour (_chart_assets.html, shared with the print page).
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
       {% translate "Recipes" %}
     </a>
-    {% if access.cook and recipe.owner_id == user.id %}
-      <a href="{% url 'recipes:edit' recipe.slug %}" class="inline-flex items-center gap-2 h-11 px-3 rounded-full text-[17px] font-bold text-ink-2 hover:bg-surface hover:text-ink">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>
-        {% translate "Edit" %}
-      </a>
-    {% endif %}
+    <div class="flex items-center">
+      {% if access.cook %}
+        {% comment %}
+          Cooked it? A photo of the dish goes into the recipe's log. The phone
+          offers its camera or its photos; choosing one sends it at once.
+        {% endcomment %}
+        <form method="post" action="{% url 'social:add' recipe.slug %}" enctype="multipart/form-data" data-photo-form>
+          {% csrf_token %}
+          <input type="hidden" name="today">
+          <label class="inline-flex items-center gap-2 h-11 px-3 rounded-full text-[17px] font-bold text-ink-2 cursor-pointer hover:bg-surface hover:text-ink focus-within:outline focus-within:outline-4 focus-within:outline-herb-tint">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2.5L9 4h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+            {% translate "Photo" %}
+            <input type="file" name="photos" accept="image/*" multiple data-photo-input class="sr-only"
+                   aria-label="{% translate 'Add a photo of the dish you cooked' %}">
+          </label>
+          <noscript><button type="submit" class="h-11 px-3 rounded-full bg-herb-tint text-herb-dark text-[16px] font-bold">{% translate "Add" %}</button></noscript>
+        </form>
+      {% endif %}
+      {% if access.cook and recipe.owner_id == user.id %}
+        <a href="{% url 'recipes:edit' recipe.slug %}" class="inline-flex items-center gap-2 h-11 px-3 rounded-full text-[17px] font-bold text-ink-2 hover:bg-surface hover:text-ink">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>
+          {% translate "Edit" %}
+        </a>
+      {% endif %}
+    </div>
   </div>
+
+  {% if access.cook %}
+    <div id="photo-sending" hidden>
+      <div class="fixed inset-x-0 bottom-6 z-40 px-5 flex justify-center pointer-events-none print:hidden">
+        <p role="status" class="inline-flex items-center gap-3 rounded-full bg-ink text-white pl-4 pr-5 py-3 text-[17px] font-bold shadow-lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" class="animate-spin"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+          {% translate "Adding your photo…" %}
+        </p>
+      </div>
+    </div>
+    <script>
+      // A photo chosen is sent at once, with today's date where the phone is:
+      // the day it is filed under when the photo itself does not say.
+      (() => {
+        const sending = document.getElementById("photo-sending");
+        document.addEventListener("change", (event) => {
+          const input = event.target.closest("[data-photo-input]");
+          if (!input || !input.files.length) return;
+          const now = new Date();
+          const two = (n) => String(n).padStart(2, "0");
+          input.form.elements.today.value = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+          sending.hidden = false;
+          input.form.requestSubmit();
+        });
+        // Back to this page from the next one: nothing is being sent any more.
+        window.addEventListener("pageshow", () => { sending.hidden = true; });
+      })();
+    </script>
+    {% include "social/_viewer_script.html" %}
+  {% endif %}
 
   <div id="render">
     {% include "recipes/_render.html" %}

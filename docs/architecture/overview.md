@@ -62,7 +62,7 @@ reimplementations.
 | App | Truth |
 |---|---|
 | `catalog` | derived — must be rebuildable |
-| `accounts`, `social`, `imports` | database-authoritative |
+| `accounts`, `social`, `imports` | database-authoritative (`social`: photos of cooked dishes, files in `/data/gallery`) |
 | `recipes`, `api` | presentation only, no domain logic |
 
 That split is what makes "Postgres is a cache" enforceable rather than
