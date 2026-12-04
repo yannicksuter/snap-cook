@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Photos of cooked dishes. Every view is for those who may cook (social.photos)."""
+"""Photos of cooked dishes. Every view is for anyone signed in (social.photos)."""
 
 from django.urls import path
 

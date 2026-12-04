@@ -1,10 +1,11 @@
 {% comment %}
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-The recipe's log: every photo of it as it came out, newest first, with the day.
-One row that scrolls sideways, under the recipe's header, and nothing at all
-until there is a photo. Photos are added with the Photo button at the top of
-the page (recipes/detail.html).
+The recipe's log: every photo of it as it came out, newest first, each with the
+day and who cooked it ("3 Dec · AM"), so the last time anyone made it is the
+first thing in the row. One row that scrolls sideways, under the recipe's
+header, and nothing at all until there is a photo. Photos are added with the
+Photo button at the top of the page (recipes/detail.html).
 {% endcomment %}{% load i18n photo_extras %}
 {% if photos %}
   <section class="pt-8 lg:pt-10 print:hidden" aria-labelledby="cooked">
@@ -15,7 +16,7 @@ the page (recipes/detail.html).
           <a href="{% url 'social:photo' photo.pk %}" data-viewer="photos-of-recipe" data-index="{{ forloop.counter0 }}" class="group block rounded-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-herb-tint">
             <img src="{% url 'social:small' photo.pk %}" alt="{% translate 'Photo' %}" loading="lazy" decoding="async"
                  class="w-32 h-32 lg:w-40 lg:h-40 rounded-2xl object-cover bg-surface group-hover:brightness-95">
-            <span class="mt-1.5 block text-[15px] text-ink-3">{{ photo.cooked_on|cooked_date }}</span>
+            <span class="mt-1.5 block text-[15px] text-ink-3">{{ photo.cooked_on|cooked_date }}{% with initials=photo.author.profile.initials %}{% if initials %} · <span class="font-bold text-ink-2">{{ initials }}</span>{% endif %}{% endwith %}</span>
           </a>
         </li>
       {% endfor %}

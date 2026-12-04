@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Photos of cooked dishes: added from a recipe, seen there, on Home and in the gallery.
 
-Every view here is for those who may cook (``social.photos``): none is listed
-in ``accounts.middleware``. A photo is found only through ``visible_photos``.
+Every view here is for anyone signed in (``social.photos``): each is a member
+view in ``accounts.middleware``. A photo is found only through ``visible_photos``.
 
 Adding is quick enough for the request: a photo is made smaller and stored, no
 model reads it. Each is served by Django rather than as a static file, because
