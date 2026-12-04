@@ -19,6 +19,21 @@ change** and says so explicitly here.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-04
+
+### Changed
+
+- Everyone signed in adds photos to a recipe's log and sees it, not only those
+  who may cook. Under each photo in a recipe's log stand the day and who cooked
+  it ("3 Dec · AM"), so the last time anyone made it comes first.
+
+### Added
+
+- On a phone or a tablet, **Photo** offers the camera first, for the dish on
+  the table, and the photos already taken second. A computer opens the file
+  picker, as before.
+- The footer names the release that is on: `snap-cook v0.11.0 · <commit>`.
+
 ## [0.10.0] - 2026-12-04
 
 ### Added
@@ -343,7 +358,8 @@ under the existing canonical form, not a new wire contract.
 - Documentation: README, AGENTS, CLAUDE, CONTRIBUTING, LICENSING,
   THIRD_PARTY_DATA, SECURITY, RECIPE_SPEC
 
-[Unreleased]: https://github.com/yannicksuter/snap-cook/compare/v0.10.0...main
+[Unreleased]: https://github.com/yannicksuter/snap-cook/compare/v0.11.0...main
+[0.11.0]: https://github.com/yannicksuter/snap-cook/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/yannicksuter/snap-cook/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/yannicksuter/snap-cook/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/yannicksuter/snap-cook/compare/v0.8.1...v0.9.0
