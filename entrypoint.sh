@@ -139,8 +139,16 @@ case "$ROLE" in
   healthcheck)
     # Shallow on purpose, like /up itself: a check that touches Postgres would
     # mark the app unhealthy during a routine database restart.
+    # Asked as one of the hosts the app answers to: Django refuses any other
+    # with 400, and a server's DJANGO_ALLOWED_HOSTS rarely lists 127.0.0.1.
     if [ "$(cat "$ROLE_FILE" 2>/dev/null)" = web ]; then
-      exec python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8931/up', timeout=4)"
+      exec python -c '
+import os, urllib.request
+hosts = os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
+host = next((h.strip().lstrip(".") for h in hosts if h.strip() not in ("", "*")), "localhost")
+request = urllib.request.Request("http://127.0.0.1:8931/up", headers={"Host": host})
+urllib.request.urlopen(request, timeout=4)
+'
     fi
     # The worker has no endpoint; Docker already sees its process exit.
     exit 0

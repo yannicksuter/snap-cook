@@ -43,9 +43,10 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 try:
-    response = urllib.request.build_opener(_NoRedirect).open(
-        "http://127.0.0.1:8931" + sys.argv[1], timeout=5
+    request = urllib.request.Request(
+        "http://127.0.0.1:8931" + sys.argv[1], headers={"Host": "cook.example.com"}
     )
+    response = urllib.request.build_opener(_NoRedirect).open(request, timeout=5)
 except urllib.error.HTTPError as error:
     response = error
 location = response.headers.get("Location", "")
@@ -133,7 +134,7 @@ def all_in_one(image: str, commit: str) -> None:
             "--health-interval=1s", "--health-start-period=0s",
             "--mount", f"type=volume,source={data},target=/data",
             "-e", "DJANGO_SECRET_KEY=container-test-only-secret-key",
-            "-e", "DJANGO_ALLOWED_HOSTS=cook.example.com,127.0.0.1",
+            "-e", "DJANGO_ALLOWED_HOSTS=cook.example.com",  # as a server sets it: no 127.0.0.1
             image,
         )  # fmt: skip
         wait_healthy(container)
@@ -208,7 +209,7 @@ def main() -> None:
                 *DB_CREDENTIALS,
                 "-e", f"POSTGRES_HOST={db_host}",
                 "-e", "DJANGO_SECRET_KEY=container-test-only-secret-key",
-                "-e", "DJANGO_ALLOWED_HOSTS=cook.example.com,127.0.0.1",
+                "-e", "DJANGO_ALLOWED_HOSTS=cook.example.com",  # as a server sets it: no 127.0.0.1
                 *args,
             )  # fmt: skip
             containers.append(container)
