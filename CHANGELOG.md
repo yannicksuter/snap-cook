@@ -19,6 +19,17 @@ change** and says so explicitly here.
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-07
+
+### Fixed
+
+- A recipe added from a long link saves. A link with an ad's tracking on it
+  (`?gclid=…`) ran past 200 characters, and saving the draft ended in a server
+  error. A save that fails no longer leaves a hidden copy of the recipe behind.
+- The container's health check answers "healthy" again. It asked as
+  `127.0.0.1`, which the server turned away, and filled the log with an error
+  every 30 seconds.
+
 ## [0.11.0] - 2026-12-04
 
 ### Changed
@@ -358,7 +369,8 @@ under the existing canonical form, not a new wire contract.
 - Documentation: README, AGENTS, CLAUDE, CONTRIBUTING, LICENSING,
   THIRD_PARTY_DATA, SECURITY, RECIPE_SPEC
 
-[Unreleased]: https://github.com/yannicksuter/snap-cook/compare/v0.11.0...main
+[Unreleased]: https://github.com/yannicksuter/snap-cook/compare/v0.11.1...main
+[0.11.1]: https://github.com/yannicksuter/snap-cook/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/yannicksuter/snap-cook/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/yannicksuter/snap-cook/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/yannicksuter/snap-cook/compare/v0.9.0...v0.9.1

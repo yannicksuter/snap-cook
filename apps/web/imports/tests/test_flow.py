@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 
 import pytest
+from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 from accounts.testing import verified
@@ -18,6 +19,7 @@ from catalog.models import Recipe
 from imports import forms, views
 from imports.models import ImportJob
 from imports.tasks import read_recipe
+from snapcook_core.store import FilesystemStore
 
 pytestmark = pytest.mark.django_db
 
@@ -114,6 +116,46 @@ def test_saving_makes_a_recipe_owned_by_the_reader(cook, client, reader) -> None
     page = client.get(response["Location"]).content.decode()
     assert "Saved. Everyone can read it now." in page
     assert "6 servings" in page
+
+
+def _save(client, job: ImportJob):
+    return client.post(
+        f"/drafts/{job.pk}/check/",
+        {"action": "save", "title": "Rösti", "description": "", "servings": "4",
+         "cooklang": job.cooklang},
+    )  # fmt: skip
+
+
+def test_a_link_as_long_as_a_draft_takes_still_saves(cook, client, reader) -> None:
+    """A link with an ad's tracking on it ran past 200 characters, and saving failed."""
+    client.post("/add/", {"kind": "text", "text": "x"})
+    job = _job()
+    longest = ImportJob._meta.get_field("source_url").max_length
+    link = "https://www.kartoffel.ch/de/roesti.html?gclid="
+    job.source_url = link + "x" * (longest - len(link))
+    job.save(update_fields=["source_url"])
+
+    _save(client, job)
+    assert Recipe.objects.get().source_url == job.source_url
+
+
+def test_a_save_that_fails_leaves_nothing_in_the_store(cook, client, reader, monkeypatch) -> None:
+    """Each try read the draft afresh, under a new id: each failure left a copy behind."""
+    client.post("/add/", {"kind": "text", "text": "x"})
+    job = _job()
+
+    def fails(*args):
+        raise RuntimeError("the catalog refused it")
+
+    monkeypatch.setattr(views, "project_recipe", fails)
+    for _ in range(2):
+        with pytest.raises(RuntimeError):
+            _save(client, job)
+
+    store = FilesystemStore(settings.SNAPCOOK_STORE_DIR)
+    assert store.list_recipe_ids() == []
+    job.refresh_from_db()
+    assert job.status == "ready"
 
 
 def test_photos_are_kept_as_the_source(cook, client, reader) -> None:
