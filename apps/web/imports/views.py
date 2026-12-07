@@ -256,6 +256,7 @@ def _save(request: HttpRequest, job: ImportJob, recipe) -> HttpResponse:
     if job.replaces:
         return _save_again(request, job, recipe)
     store = FilesystemStore(settings.SNAPCOOK_STORE_DIR)
+    fresh = not store.exists(recipe.id)
     store.commit(
         recipe,
         author=request.user.get_username(),
@@ -263,11 +264,19 @@ def _save(request: HttpRequest, job: ImportJob, recipe) -> HttpResponse:
         message=f"import from {job.kind}",
         origin="imported",
     )
-    with transaction.atomic():
-        row = project_recipe(store, recipe.id, request.user)
-        job.status, job.recipe_slug, job.recipe_id = ImportJob.Status.SAVED, row.slug, recipe.id
-        job.save(update_fields=["status", "recipe_slug", "recipe_id", "updated_at"])
-        sources.keep(job, recipe.id)
+    try:
+        with transaction.atomic():
+            row = project_recipe(store, recipe.id, request.user)
+            job.status, job.recipe_slug, job.recipe_id = ImportJob.Status.SAVED, row.slug, recipe.id
+            job.save(update_fields=["status", "recipe_slug", "recipe_id", "updated_at"])
+            sources.keep(job, recipe.id)
+    except Exception:
+        # The draft is read afresh, under a new id, on every try: a copy the
+        # catalog did not take would stay in the store and come back as a
+        # duplicate at the next reindex. Into the store's trash with it.
+        if fresh:
+            store.remove(recipe.id)
+        raise
     messages.success(request, _("Saved. Everyone can read it now."))
     return redirect("recipes:detail", row.slug)
 

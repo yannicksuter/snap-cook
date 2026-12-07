@@ -52,7 +52,9 @@ class Recipe(models.Model):
         max_length=16, choices=Visibility.choices, default=Visibility.PRIVATE, db_index=True
     )
     license_spdx = models.CharField(max_length=64, blank=True, default="")
-    source_url = models.URLField(blank=True, default="")
+    # As long as an import takes (imports.ImportJob.source_url): links with
+    # tracking on them run past Django's default of 200.
+    source_url = models.URLField(max_length=2000, blank=True, default="")
     tags = models.JSONField(default=list)
     search_terms = models.TextField(
         blank=True,
