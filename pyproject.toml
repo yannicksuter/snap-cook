@@ -25,7 +25,7 @@ dev = [
     "pytest-xdist>=3.6",
     "pytest-socket>=0.8.1",
     "pytest-django>=4.14.0",
-    "hypothesis>=6.170.17",
+    "hypothesis>=6.170.29",
     "dirty-equals>=0.8",
 ]
 
